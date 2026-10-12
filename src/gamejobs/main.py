@@ -1,0 +1,78 @@
+import argparse
+import csv
+import os
+from pathlib import Path
+
+import yaml
+
+from . import digest, filters, llm, resume, scoring, sources, state
+from .models import Match
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def load_yaml(name: str) -> dict:
+    return yaml.safe_load((ROOT / name).read_text())
+
+
+def run(dry_run: bool = False, send: bool = True, out_dir: Path = None, session=None):
+    cfg, profile = load_yaml("config.yaml"), load_yaml("profile.yaml")
+    out_dir = Path(out_dir or ROOT / "out")
+    seen_path = ROOT / "data" / "seen.json"
+    seen = state.load_seen(seen_path)
+
+    kwargs = {"session": session} if session else {}
+    jobs, errors = sources.fetch_all(cfg["companies"], **kwargs)
+    candidates = [j for j in jobs if filters.passes(j, cfg) and j.key not in seen]
+
+    matches = []
+    for j in candidates:
+        score, matched, gaps, flags = scoring.score_job(j, profile)
+        if score >= cfg["min_score"]:
+            matches.append(Match(j, score, matched, gaps, flags))
+    matches.sort(key=lambda m: m.score, reverse=True)
+    matches = matches[: cfg["max_results"]]
+
+    attachments = []
+    for m in matches:
+        summary = llm.tailored_summary(profile, m.job, m.matched)
+        docx_path = resume.build_resume(profile, summary, m.matched, out_dir / resume.resume_filename(m.job))
+        pdf = resume.to_pdf(docx_path)
+        m.resume_path = str(pdf or docx_path)
+        attachments.append(m.resume_path)
+
+    subject, text, html_body = digest.build_digest(matches, errors)
+    print(subject)
+    print(text)
+
+    if not dry_run:
+        user, pw = os.environ.get("GMAIL_USER"), os.environ.get("GMAIL_APP_PASSWORD")
+        if send and user and pw:
+            digest.send_digest(user, pw, subject, text, html_body, attachments)
+            print(f"Emailed digest to {user}")
+        elif send:
+            print("GMAIL_USER / GMAIL_APP_PASSWORD not set; skipped email.")
+        seen |= {m.job.key for m in matches}
+        state.save_seen(seen_path, seen)
+        log = ROOT / "data" / "matches.csv"
+        new = not log.exists()
+        with log.open("a", newline="") as f:
+            w = csv.writer(f)
+            if new:
+                w.writerow(["company", "title", "location", "url", "score", "matched", "gaps", "flags"])
+            for m in matches:
+                w.writerow([m.job.company, m.job.title, m.job.location, m.job.url, m.score,
+                            "; ".join(m.matched), "; ".join(m.gaps), "; ".join(m.flags)])
+    return matches, errors
+
+
+def cli():
+    ap = argparse.ArgumentParser(description="Find entry-level game-industry roles and tailor resumes.")
+    ap.add_argument("--dry-run", action="store_true", help="print matches; no email, no state changes")
+    ap.add_argument("--no-email", action="store_true", help="skip the email but still record state")
+    args = ap.parse_args()
+    run(dry_run=args.dry_run, send=not args.no_email)
+
+
+if __name__ == "__main__":
+    cli()

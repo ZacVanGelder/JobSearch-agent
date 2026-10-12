@@ -1,0 +1,47 @@
+# Where to look and what to keep.
+min_score: 35            # 0-100; roles below this are dropped
+max_results: 10          # max matches per digest email
+max_years_experience: 2  # drop postings that ask for more than this many years
+locations:               # keep a role if its location contains any of these (case-insensitive)
+  - remote
+  - new york
+  - ny
+  - new jersey
+  - nj
+  - connecticut
+  - ct
+  - united states
+title_include:           # role must look like one of these
+  - engineer
+  - developer
+  - programmer
+  - software
+  - qa
+  - quality
+  - technical
+  - tools
+  - data
+  - analyst
+title_exclude:           # drop senior / non-fit titles
+  - senior
+  - sr.
+  - staff
+  - principal
+  - lead
+  - manager
+  - director
+  - head of
+  - architect
+  - vp
+  - intern
+companies:
+  # ats: greenhouse | lever.   Boards marked (verified) returned data when checked.
+  - {name: Roblox,      ats: greenhouse, slug: roblox}      # verified
+  - {name: Epic Games,  ats: greenhouse, slug: epicgames}   # verified
+  - {name: Scopely,     ats: greenhouse, slug: scopely}     # verified
+  - {name: Discord,     ats: greenhouse, slug: discord}     # verified
+  - {name: Riot Games,  ats: greenhouse, slug: riotgames}   # verified
+  - {name: Unity,       ats: greenhouse, slug: unity3d}     # unverified
+  - {name: Jam City,    ats: greenhouse, slug: jamcity}     # unverified
+  - {name: PLAYSTUDIOS, ats: greenhouse, slug: playstudios} # unverified
+  - {name: Niantic,     ats: greenhouse, slug: nianticlabs} # unverified

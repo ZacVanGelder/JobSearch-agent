@@ -1,0 +1,34 @@
+name: Daily game job scan
+
+on:
+  schedule:
+    - cron: "0 12 * * 1-5"   # weekdays, 8am Eastern (12:00 UTC during daylight time)
+  workflow_dispatch: {}        # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: write              # to commit data/seen.json so you only get NEW roles
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install LibreOffice (for PDF resumes)
+        run: sudo apt-get update && sudo apt-get install -y libreoffice-writer poppler-utils
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+      - name: Scan and email digest
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: PYTHONPATH=src python -m gamejobs
+      - name: Remember what we already sent
+        run: |
+          git config user.name "gamejob-agent"
+          git config user.email "gamejob-agent@users.noreply.github.com"
+          git add data/
+          git diff --cached --quiet || (git commit -m "Update seen jobs" && git push)

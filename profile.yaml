@@ -1,0 +1,61 @@
+# Facts about the candidate. The agent may ONLY use what is written here.
+# Anything not listed here is never claimed on a resume (see src/gamejobs/guard.py).
+name: Zac Van Gelder
+contact: "Port Chester, NY  |  (914) 548-4852  |  zacvangelder@gmail.com  |  LinkedIn"
+education:
+  school: Landmark College
+  degree: Bachelor of Science in Computer Science
+  graduated: "May 2026"
+  location: Putney, VT
+  coursework: "Data Structures, Algorithms, Object-Oriented Programming, Database Systems, SQL, Software Engineering, Computer Systems"
+experience:
+  - title: STEM & Technology Instructor
+    dates: Summer 2025
+    org: "Lavner Education — Pleasantville, NY / New Rochelle, NY"
+    bullets:
+      - Delivered STEM and computer science instruction while adapting technical material to diverse audiences.
+      - Guided students through structured problem-solving exercises and programming concepts.
+  - title: Career Connections Student Assistant
+    dates: Jan 2025 – Mar 2025
+    org: "Landmark College Works — Putney, VT"
+    bullets:
+      - Managed confidential student records while maintaining accuracy and data integrity.
+      - Organized information across multiple systems to support office operations and reporting.
+  - title: Programming Student Support
+    dates: March 2022 – June 2022
+    org: "Code Ninjas — Stamford, CT"
+    bullets:
+      - Mentored students in JavaScript programming, debugging, and algorithmic thinking.
+      - Helped students develop structured approaches to solving programming problems.
+  - title: Counselor
+    dates: June 2023 – August 2023
+    org: "Town of Mamaroneck Recreation — Mamaroneck, NY"
+    bullets:
+      - Collaborated with team members to coordinate daily operations in a fast-paced environment.
+projects:
+  - title: Unified Calendar Aggregation Prototype
+    dates: Independent Capstone Project
+    tech: "Python, JavaScript, Java, C++"
+    bullets:
+      - Independently designed and built a full-stack application from concept to completion, aggregating event data from multiple calendar platforms into a unified interface.
+      - Applied object-oriented software design and data structures to build modular, maintainable, and efficient components.
+      - Used Git for source control and iterative testing and debugging to validate accuracy and reliability.
+  - title: Industry Engagement
+    dates: "2026"
+    tech: ""
+    games_only: true
+    bullets:
+      - Attended Play NYC, a video game industry convention, to connect directly with indie game studios and provide feedback on in-development titles.
+# Skills the candidate genuinely has. Keys are display names; values are match aliases.
+skills:
+  C++: ["c++"]
+  Python: ["python"]
+  Java: ["java"]
+  JavaScript: ["javascript"]
+  SQL: ["sql"]
+  Git: ["git", "github", "version control"]
+  Object-Oriented Programming: ["object-oriented", "object oriented", "oop"]
+  Data Structures: ["data structures"]
+  Algorithms: ["algorithms"]
+  Debugging: ["debugging"]
+  Testing: ["unit test", "testing", "qa"]
