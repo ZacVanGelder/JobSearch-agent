@@ -1,15 +1,30 @@
 """Build and send the digest email to your own Gmail (SMTP + app password)."""
 import html
+
+from . import outreach
 import smtplib
 from email.message import EmailMessage
 from pathlib import Path
+
+
+OUTREACH_TOP = 5  # include people-search links and draft notes for the best N matches
+
+
+def _outreach_html(job, top: bool) -> str:
+    if not top:
+        return ""
+    links = " &middot; ".join(f"<a href='{html.escape(u)}'>{html.escape(l)}</a>" for l, u in outreach.people_links(job))
+    notes = "".join(f"<div style='margin:4px 0'><b>{html.escape(g)}:</b> {html.escape(n)}</div>"
+                    for g, n in outreach.draft_notes(job).items())
+    return (f"<div style='margin-top:6px'><b>Find people on LinkedIn:</b> {links}</div>"
+            f"<div style='color:#444;font-size:13px'><b>Draft connection notes</b> (replace [Name], send yourself):{notes}</div>")
 
 
 def build_digest(matches: list, errors: list, stats: str = ""):
     """Return (subject, plain_text, html)."""
     subject = f"Game job matches: {len(matches)} new" if matches else "Game job matches: nothing new today"
     lines, rows = [], []
-    for m in matches:
+    for idx, m in enumerate(matches):
         j = m.job
         lines.append(f"{j.company} - {j.title} ({j.location}) - fit {m.score}/100\n  {j.url}")
         if m.matched: lines.append("  You match: " + ", ".join(m.matched))
@@ -23,6 +38,7 @@ def build_digest(matches: list, errors: list, stats: str = ""):
             + (f"<div><b>Gaps (not claimed on resume):</b> {html.escape(', '.join(m.gaps))}</div>" if m.gaps else "")
             + "".join(f"<div style='color:#b45309'>&#9888; {html.escape(f)}</div>" for f in m.flags)
             + "<div style='color:#666'>Tailored resume attached.</div>"
+            + _outreach_html(j, top=idx < OUTREACH_TOP)
         )
     if stats:
         lines.append(stats)

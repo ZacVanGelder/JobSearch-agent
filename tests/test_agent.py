@@ -142,3 +142,19 @@ def test_non_game_summary_has_no_game_claims():
 def test_tableau_is_a_gap_not_a_claim():
     _, _, gaps, _ = scoring.score_job(job("Data Analyst", desc="SQL, Tableau and Excel required."), PROFILE)
     assert "tableau" in gaps and "excel" not in gaps
+
+
+def test_outreach_notes_follow_the_rules():
+    from gamejobs import outreach
+    long = job("Associate Software Engineer, Distributed Systems Platform Infrastructure Team Operations")
+    long.company = "Squarespace Incorporated"
+    for g, n in outreach.draft_notes(long).items():
+        assert len(n) <= 300, (g, len(n))
+        assert "\u2014" not in n and "\u2013" not in n
+        assert n.endswith("Zac") and "I would love to connect." in n
+
+
+def test_people_links_are_linkedin_searches():
+    from gamejobs import outreach
+    links = outreach.people_links(job("Data Analyst"))
+    assert len(links) == 4 and all(u.startswith("https://www.linkedin.com/search/results/people/?keywords=") for _, u in links)
