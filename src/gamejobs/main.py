@@ -48,7 +48,8 @@ def run(dry_run: bool = False, send: bool = True, out_dir: Path = None, session=
     if not dry_run:
         user, pw = os.environ.get("GMAIL_USER"), os.environ.get("GMAIL_APP_PASSWORD")
         if send and user and pw:
-            digest.send_digest(user, pw, subject, text, html_body, attachments)
+            digest.send_digest(user, pw, subject, text, html_body, attachments,
+                               tag=cfg.get("email_tag", "jobsearch"), prefix=cfg.get("email_subject_prefix", "[Job Search] "))
             print(f"Emailed digest to {user}")
         elif send:
             print("GMAIL_USER / GMAIL_APP_PASSWORD not set; skipped email.")

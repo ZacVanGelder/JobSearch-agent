@@ -33,11 +33,20 @@ def build_digest(matches: list, errors: list):
     return subject, "\n".join(lines) or "No new matching roles today.", f"<html><body>{body}{err_html}</body></html>"
 
 
-def send_digest(user: str, app_password: str, subject: str, text: str, html_body: str, attachments: list):
+def label_address(user: str, tag: str) -> str:
+    """zac@gmail.com + 'jobsearch' -> zac+jobsearch@gmail.com (Gmail delivers it to zac@gmail.com)."""
+    if not tag or "+" in user.split("@")[0]:
+        return user
+    local, domain = user.split("@", 1)
+    return f"{local}+{tag}@{domain}"
+
+
+def send_digest(user: str, app_password: str, subject: str, text: str, html_body: str, attachments: list,
+                tag: str = "jobsearch", prefix: str = "[Job Search] "):
     msg = EmailMessage()
     msg["From"] = user
-    msg["To"] = user
-    msg["Subject"] = subject
+    msg["To"] = label_address(user, tag)
+    msg["Subject"] = f"{prefix}{subject}"
     msg.set_content(text)
     msg.add_alternative(html_body, subtype="html")
     for p in attachments:

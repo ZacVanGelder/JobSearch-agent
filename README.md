@@ -26,6 +26,15 @@ It **never applies or emails anyone else**. You review and apply yourself.
    - `ANTHROPIC_API_KEY` : optional, for AI-written summaries
 4. Actions tab > "Daily game job scan" > **Run workflow**. It also runs every weekday morning.
 
+## Put the digests under your "job search" Gmail label
+Gmail cannot be told to apply a label over SMTP, so the digest is sent to `you+jobsearch@gmail.com`
+(still delivered to your normal inbox) with the subject prefix `[Job Search]`. Make a one-time filter:
+1. Gmail > search box > show search options.
+2. In **To**, enter `yourname+jobsearch@gmail.com`, then **Create filter**.
+3. Tick **Apply the label** > choose your `job search` label. Optionally tick **Skip the Inbox** or
+   **Never send to spam**, then **Create filter**.
+Change the tag or prefix with `email_tag` and `email_subject_prefix` in `config.yaml`.
+
 ## Run locally
 ```bash
 pip install -r requirements.txt

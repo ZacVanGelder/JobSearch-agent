@@ -2,6 +2,8 @@
 min_score: 35            # 0-100; roles below this are dropped
 max_results: 10          # max matches per digest email
 max_years_experience: 2  # drop postings that ask for more than this many years
+email_tag: jobsearch            # digest goes to you+jobsearch@gmail.com (your Gmail filter keys on this)
+email_subject_prefix: "[Job Search] "
 locations:               # keep a role if its location contains any of these (case-insensitive)
   - remote
   - new york

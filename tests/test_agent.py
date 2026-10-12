@@ -109,3 +109,10 @@ def test_end_to_end_dry_run(tmp_path, monkeypatch):
     matches, errors = main.run(dry_run=True, out_dir=tmp_path, session=FakeSession())
     assert [m.job.title for m in matches] == ["Junior Gameplay Engineer"]
     assert errors == []
+
+
+def test_label_address():
+    from gamejobs import digest
+    assert digest.label_address("zac@gmail.com", "jobsearch") == "zac+jobsearch@gmail.com"
+    assert digest.label_address("zac+x@gmail.com", "jobsearch") == "zac+x@gmail.com"
+    assert digest.label_address("zac@gmail.com", "") == "zac@gmail.com"
