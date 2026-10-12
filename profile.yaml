@@ -59,3 +59,6 @@ skills:
   Algorithms: ["algorithms"]
   Debugging: ["debugging"]
   Testing: ["unit test", "testing", "qa"]
+  Microsoft Excel: ["excel"]
+  Relational Databases: ["relational database", "rdbms"]
+  Data Modeling: ["data modeling", "data modelling"]

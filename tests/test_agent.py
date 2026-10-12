@@ -124,3 +124,21 @@ def test_location_class():
     assert filters.location_class("San Mateo, CA, United States", cfg) == "relocate"
     assert filters.location_class("London, United Kingdom", cfg) == "no"
     assert filters.location_class("San Mateo, CA, United States", dict(CFG, include_relocation=False)) == "no"
+
+
+def test_data_analyst_title_passes_and_summary_is_honest():
+    assert filters.title_ok("Data Analyst", CFG)
+    assert filters.title_ok("Business Analytics Associate", CFG)
+    j = job("Data Analyst")
+    s = llm.template_summary(PROFILE, j, ["SQL"], games=False)
+    assert "game" not in s.lower() and guard.is_honest(s, PROFILE)
+
+
+def test_non_game_summary_has_no_game_claims():
+    s = llm.template_summary(PROFILE, job("Software Engineer"), ["Python"], games=False)
+    assert "game" not in s.lower() and "Play NYC" not in s
+
+
+def test_tableau_is_a_gap_not_a_claim():
+    _, _, gaps, _ = scoring.score_job(job("Data Analyst", desc="SQL, Tableau and Excel required."), PROFILE)
+    assert "tableau" in gaps and "excel" not in gaps

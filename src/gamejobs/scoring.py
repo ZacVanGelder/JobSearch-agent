@@ -10,6 +10,7 @@ KNOWN_TECH = [
     "node.js", "aws", "gcp", "azure", "docker", "kubernetes", "kafka", "spark", "graphql",
     "directx", "vulkan", "opengl", "shaders", "perforce", "jenkins", "terraform",
     "machine learning", "llm", "ios", "android", "lua", "php", "ruby", "scala", "mongodb",
+    "tableau", "power bi", "looker", "snowflake", "dbt", "pandas", "bigquery", "redshift", "alteryx",
     "redis", "postgres", "mysql", "nosql", "devops", "ci/cd", "agile", "scrum",
 ]
 

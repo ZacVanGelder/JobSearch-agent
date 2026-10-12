@@ -41,10 +41,12 @@ def run(dry_run: bool = False, send: bool = True, out_dir: Path = None, session=
     matches.sort(key=lambda m: m.score, reverse=True)
     matches = matches[: cfg["max_results"]]
 
+    games_by_company = {c["name"]: c.get("games", True) for c in cfg["companies"]}
     attachments = []
     for m in matches:
-        summary = llm.tailored_summary(profile, m.job, m.matched)
-        docx_path = resume.build_resume(profile, summary, m.matched, out_dir / resume.resume_filename(m.job))
+        games = games_by_company.get(m.job.company, True)
+        summary = llm.tailored_summary(profile, m.job, m.matched, games)
+        docx_path = resume.build_resume(profile, summary, m.matched, out_dir / resume.resume_filename(m.job), games=games)
         pdf = resume.to_pdf(docx_path)
         m.resume_path = str(pdf or docx_path)
         attachments.append(m.resume_path)

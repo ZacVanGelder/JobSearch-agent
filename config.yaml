@@ -24,6 +24,7 @@ title_include:           # role must look like one of these
   - tools
   - data
   - analyst
+  - analytics
 title_exclude:           # drop senior / non-fit titles
   - senior
   - sr.
@@ -37,6 +38,7 @@ title_exclude:           # drop senior / non-fit titles
   - vp
   - intern
 companies:
+  # games: false -> resume leaves out game-industry framing. Default is true.
   # ats: greenhouse | lever.   Boards marked (verified) returned data when checked.
   - {name: Roblox,      ats: greenhouse, slug: roblox}      # verified
   - {name: Epic Games,  ats: greenhouse, slug: epicgames}   # verified
@@ -47,3 +49,9 @@ companies:
   #   - {name: Jam City,    ats: greenhouse, slug: jamcity}     # unverified  (404: wrong board name, find the right one before re-enabling)
   #   - {name: PLAYSTUDIOS, ats: greenhouse, slug: playstudios} # unverified  (404: wrong board name, find the right one before re-enabling)
   #   - {name: Niantic,     ats: greenhouse, slug: nianticlabs} # unverified  (404: wrong board name, find the right one before re-enabling)
+  # Non-gaming employers, mainly for data analyst roles (all verified):
+  - {name: Affirm,       ats: greenhouse, slug: affirm,       games: false}
+  - {name: MongoDB,      ats: greenhouse, slug: mongodb,      games: false}
+  - {name: Datadog,      ats: greenhouse, slug: datadog,      games: false}
+  - {name: Squarespace,  ats: greenhouse, slug: squarespace,  games: false}
+  - {name: Peloton,      ats: greenhouse, slug: peloton,      games: false}
