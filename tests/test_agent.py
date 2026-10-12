@@ -28,7 +28,7 @@ def test_title_filter():
 def test_location_filter():
     assert filters.location_ok("New York, NY", CFG)
     assert filters.location_ok("Remote - US", CFG)
-    assert not filters.location_ok("San Mateo, CA", CFG)
+    assert not filters.location_ok("San Mateo, CA, United States", CFG)
 
 
 def test_years_filter():

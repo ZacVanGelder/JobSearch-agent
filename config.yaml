@@ -4,7 +4,7 @@ max_results: 10          # max matches per digest email
 max_years_experience: 2  # drop postings that ask for more than this many years
 email_tag: jobsearch            # digest goes to you+jobsearch@gmail.com (your Gmail filter keys on this)
 email_subject_prefix: "[Job Search] "
-locations:               # keep a role if its location contains any of these (case-insensitive)
+locations:               # NOTE: do not add 'united states' - every US posting contains it; keep a role if its location contains any of these (case-insensitive)
   - remote
   - new york
   - ny
@@ -12,7 +12,6 @@ locations:               # keep a role if its location contains any of these (ca
   - nj
   - connecticut
   - ct
-  - united states
 title_include:           # role must look like one of these
   - engineer
   - developer
