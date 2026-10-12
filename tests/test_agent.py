@@ -116,3 +116,11 @@ def test_label_address():
     assert digest.label_address("zac@gmail.com", "jobsearch") == "zac+jobsearch@gmail.com"
     assert digest.label_address("zac+x@gmail.com", "jobsearch") == "zac+x@gmail.com"
     assert digest.label_address("zac@gmail.com", "") == "zac@gmail.com"
+
+
+def test_location_class():
+    cfg = dict(CFG, include_relocation=True)
+    assert filters.location_class("New York, NY", cfg) == "local"
+    assert filters.location_class("San Mateo, CA, United States", cfg) == "relocate"
+    assert filters.location_class("London, United Kingdom", cfg) == "no"
+    assert filters.location_class("San Mateo, CA, United States", dict(CFG, include_relocation=False)) == "no"

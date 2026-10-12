@@ -24,7 +24,7 @@ def run(dry_run: bool = False, send: bool = True, out_dir: Path = None, session=
     kwargs = {"session": session} if session else {}
     jobs, errors = sources.fetch_all(cfg["companies"], **kwargs)
     by_title = [j for j in jobs if filters.title_ok(j.title, cfg)]
-    by_loc = [j for j in by_title if filters.location_ok(j.location, cfg)]
+    by_loc = [j for j in by_title if filters.location_class(j.location, cfg) != "no"]
     by_years = [j for j in by_loc if filters.years_required(j.description) <= cfg["max_years_experience"]]
     candidates = [j for j in by_years if j.key not in seen]
     stats = (f"Scanned {len(jobs)} postings. Kept {len(by_title)} after title filter, {len(by_loc)} after location, "
@@ -33,6 +33,9 @@ def run(dry_run: bool = False, send: bool = True, out_dir: Path = None, session=
     matches = []
     for j in candidates:
         score, matched, gaps, flags = scoring.score_job(j, profile)
+        if filters.location_class(j.location, cfg) == "relocate":
+            score = max(0, score - 8)  # local roles rank above ones that need a move
+            flags.insert(0, f"Relocation needed ({j.location})")
         if score >= cfg["min_score"]:
             matches.append(Match(j, score, matched, gaps, flags))
     matches.sort(key=lambda m: m.score, reverse=True)

@@ -19,6 +19,20 @@ def location_ok(location: str, cfg: dict) -> bool:
 _YEARS = re.compile(r"(\d{1,2})\s*\+?\s*(?:-\s*\d{1,2}\s*)?(?:years|yrs)", re.I)
 
 
+def in_us(location: str) -> bool:
+    loc = (location or "").lower()
+    return any(w in loc for w in ("united states", "usa", "u.s."))
+
+
+def location_class(location: str, cfg: dict) -> str:
+    """'local' (NY area / remote), 'relocate' (elsewhere in the US, if allowed), or 'no'."""
+    if location_ok(location, cfg):
+        return "local"
+    if cfg.get("include_relocation") and in_us(location):
+        return "relocate"
+    return "no"
+
+
 def years_required(text: str) -> int:
     """Largest 'N years' figure that appears near the word experience."""
     best = 0
