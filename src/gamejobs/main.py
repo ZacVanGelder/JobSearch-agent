@@ -23,7 +23,12 @@ def run(dry_run: bool = False, send: bool = True, out_dir: Path = None, session=
 
     kwargs = {"session": session} if session else {}
     jobs, errors = sources.fetch_all(cfg["companies"], **kwargs)
-    candidates = [j for j in jobs if filters.passes(j, cfg) and j.key not in seen]
+    by_title = [j for j in jobs if filters.title_ok(j.title, cfg)]
+    by_loc = [j for j in by_title if filters.location_ok(j.location, cfg)]
+    by_years = [j for j in by_loc if filters.years_required(j.description) <= cfg["max_years_experience"]]
+    candidates = [j for j in by_years if j.key not in seen]
+    stats = (f"Scanned {len(jobs)} postings. Kept {len(by_title)} after title filter, {len(by_loc)} after location, "
+             f"{len(by_years)} after experience limit, {len(candidates)} not already sent.")
 
     matches = []
     for j in candidates:
@@ -41,7 +46,7 @@ def run(dry_run: bool = False, send: bool = True, out_dir: Path = None, session=
         m.resume_path = str(pdf or docx_path)
         attachments.append(m.resume_path)
 
-    subject, text, html_body = digest.build_digest(matches, errors)
+    subject, text, html_body = digest.build_digest(matches, errors, stats)
     print(subject)
     print(text)
 

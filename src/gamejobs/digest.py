@@ -5,7 +5,7 @@ from email.message import EmailMessage
 from pathlib import Path
 
 
-def build_digest(matches: list, errors: list):
+def build_digest(matches: list, errors: list, stats: str = ""):
     """Return (subject, plain_text, html)."""
     subject = f"Game job matches: {len(matches)} new" if matches else "Game job matches: nothing new today"
     lines, rows = [], []
@@ -24,12 +24,16 @@ def build_digest(matches: list, errors: list):
             + "".join(f"<div style='color:#b45309'>&#9888; {html.escape(f)}</div>" for f in m.flags)
             + "<div style='color:#666'>Tailored resume attached.</div>"
         )
+    if stats:
+        lines.append(stats)
     if errors:
         lines.append("Boards that failed (fix the slug in config.yaml):")
         lines += [f"  - {e}" for e in errors]
     err_html = ("<hr><p style='color:#666'>Boards that failed (fix the slug in config.yaml):<br>"
                 + "<br>".join(html.escape(e) for e in errors) + "</p>") if errors else ""
     body = "".join(rows) or "<p>No new matching roles today.</p>"
+    if stats:
+        body += f"<p style='color:#666'>{html.escape(stats)}</p>"
     return subject, "\n".join(lines) or "No new matching roles today.", f"<html><body>{body}{err_html}</body></html>"
 
 
