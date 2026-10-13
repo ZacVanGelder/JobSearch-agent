@@ -13,6 +13,30 @@ locations:               # NOTE: do not add 'united states' - every US posting c
   - nj
   - connecticut
   - ct
+entry_level_only: true   # first-job postings only (see entry_keywords / level_markers)
+entry_keywords:          # a posting must say one of these, or ask for 0-2 years only
+  - entry level
+  - entry-level
+  - new grad
+  - new graduate
+  - recent graduate
+  - recent grad
+  - early career
+  - early-career
+  - junior
+  - associate
+  - graduate program
+  - university grad
+  - 0-2 years
+  - 0 to 2 years
+  - no experience
+  - data entry
+  - engineer i
+level_markers:           # titles like "Software Engineer II" are not first jobs
+  - ii
+  - iii
+  - iv
+  - v
 title_include:           # role must look like one of these
   - engineer
   - developer

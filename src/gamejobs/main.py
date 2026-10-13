@@ -26,9 +26,11 @@ def run(dry_run: bool = False, send: bool = True, out_dir: Path = None, session=
     by_title = [j for j in jobs if filters.title_ok(j.title, cfg)]
     by_loc = [j for j in by_title if filters.location_class(j.location, cfg) != "no"]
     by_years = [j for j in by_loc if filters.years_required(j.description) <= cfg["max_years_experience"]]
-    candidates = [j for j in by_years if j.key not in seen]
+    by_entry = [j for j in by_years if filters.entry_level_ok(j, cfg)]
+    candidates = [j for j in by_entry if j.key not in seen]
     stats = (f"Scanned {len(jobs)} postings. Kept {len(by_title)} after title filter, {len(by_loc)} after location, "
-             f"{len(by_years)} after experience limit, {len(candidates)} not already sent.")
+             f"{len(by_years)} after experience limit, {len(by_entry)} that look entry level, "
+             f"{len(candidates)} not already sent.")
 
     matches = []
     for j in candidates:

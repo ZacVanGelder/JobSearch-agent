@@ -142,3 +142,16 @@ def test_non_game_summary_has_no_game_claims():
 def test_tableau_is_a_gap_not_a_claim():
     _, _, gaps, _ = scoring.score_job(job("Data Analyst", desc="SQL, Tableau and Excel required."), PROFILE)
     assert "tableau" in gaps and "excel" not in gaps
+
+
+def test_entry_level_only():
+    def e(title, desc=""):
+        return filters.entry_level_ok(job(title, desc=desc), CFG)
+    assert e("Associate Software Engineer")
+    assert e("Software Engineer", "Recent graduates welcome. 0-2 years of experience.")
+    assert e("Software Engineer", "1 year of experience with Python")
+    assert e("Data Entry Clerk")
+    assert not e("Software Engineer II")
+    assert not e("Software Engineer, Platform", "Build services at scale.")
+    assert not e("Junior Engineer", "Requires 5 years of experience")
+    assert filters.entry_level_ok(job("Software Engineer, Platform"), dict(CFG, entry_level_only=False))

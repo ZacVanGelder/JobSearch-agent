@@ -16,7 +16,7 @@ def location_ok(location: str, cfg: dict) -> bool:
     return any(_has_word(loc, w) for w in cfg["locations"])
 
 
-_YEARS = re.compile(r"(\d{1,2})\s*\+?\s*(?:-\s*\d{1,2}\s*)?(?:years|yrs)", re.I)
+_YEARS = re.compile(r"(\d{1,2})\s*\+?\s*(?:-\s*\d{1,2}\s*)?(?:years?|yrs?)", re.I)
 
 
 def in_us(location: str) -> bool:
@@ -43,6 +43,33 @@ def years_required(text: str) -> int:
     return best
 
 
+def years_mentioned(text: str) -> list:
+    """Every 'N years' figure that appears near the word experience."""
+    out = []
+    for m in _YEARS.finditer(text):
+        window = text[max(0, m.start() - 80): m.end() + 80].lower()
+        if "experience" in window:
+            out.append(int(m.group(1)))
+    return out
+
+
+def entry_level_ok(job, cfg: dict) -> bool:
+    """Keep only postings that look like a first job.
+    Yes if the title or text says entry level / new grad / junior..., or asks for 0-2 years only.
+    No if the title carries a level marker (II, III...) or the text asks for more than the limit."""
+    if not cfg.get("entry_level_only", True):
+        return True
+    title, text = job.title.lower(), f"{job.title} {job.description}".lower()
+    if any(_has_word(title, w) for w in cfg.get("level_markers", [])):
+        return False
+    yrs = years_mentioned(job.description)
+    if yrs and max(yrs) > cfg["max_years_experience"]:
+        return False
+    if any(k in text for k in cfg.get("entry_keywords", [])):
+        return True
+    return bool(yrs) and max(yrs) <= cfg["max_years_experience"]
+
+
 def passes(job, cfg: dict) -> bool:
     if not title_ok(job.title, cfg):
         return False
@@ -50,4 +77,4 @@ def passes(job, cfg: dict) -> bool:
         return False
     if years_required(job.description) > cfg["max_years_experience"]:
         return False
-    return True
+    return entry_level_ok(job, cfg)
