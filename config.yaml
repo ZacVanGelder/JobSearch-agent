@@ -23,8 +23,8 @@ title_include:           # role must look like one of these
   - technical
   - tools
   - data
-  - analyst
-  - analytics
+  - data entry
+  - entry clerk
 title_exclude:           # drop senior / non-fit titles
   - senior
   - sr.

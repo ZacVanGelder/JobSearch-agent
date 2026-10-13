@@ -127,9 +127,9 @@ def test_location_class():
 
 
 def test_data_analyst_title_passes_and_summary_is_honest():
-    assert filters.title_ok("Data Analyst", CFG)
-    assert filters.title_ok("Business Analytics Associate", CFG)
-    j = job("Data Analyst")
+    assert filters.title_ok("Data Entry Clerk", CFG)
+    assert filters.title_ok("Data Entry Specialist", CFG)
+    j = job("Data Entry Clerk")
     s = llm.template_summary(PROFILE, j, ["SQL"], games=False)
     assert "game" not in s.lower() and guard.is_honest(s, PROFILE)
 

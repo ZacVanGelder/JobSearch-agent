@@ -7,12 +7,24 @@ from .guard import is_honest
 MODEL = os.environ.get("GAMEJOB_MODEL", "claude-sonnet-4-5")
 
 
+def is_data_entry_role(job) -> bool:
+    t = job.title.lower()
+    return "data entry" in t or "entry clerk" in t
+
+
 def is_data_role(job) -> bool:
     t = job.title.lower()
     return "analyst" in t or "analytics" in t or t.startswith("data ")
 
 
 def template_summary(profile: dict, job, matched: list, games: bool = True) -> str:
+    if is_data_entry_role(job):
+        return (
+            "Detail-oriented Computer Science graduate with experience managing confidential records "
+            "accurately and organizing information across multiple systems. Comfortable with Excel and SQL, "
+            "and a fast, careful learner of new software. Reliable, organized, and used to working "
+            "independently and as part of a team."
+        )
     if is_data_role(job):
         return (
             "Computer Science graduate with hands-on experience in SQL, Python, and Excel, plus a solid "
