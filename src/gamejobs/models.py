@@ -23,3 +23,4 @@ class Match:
     gaps: list = field(default_factory=list)
     flags: list = field(default_factory=list)
     resume_path: str = ""
+    mode: str = ""  # remote | local | relocate

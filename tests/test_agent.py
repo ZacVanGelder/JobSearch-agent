@@ -169,3 +169,16 @@ def test_remote_only():
     assert not filters.remote_us_ok(j("New York, NY"))
     cfg = dict(CFG, remote_only=True)
     assert filters.where_ok(j("Remote - US"), cfg) and not filters.where_ok(j("New York, NY"), cfg)
+
+
+def test_work_mode_and_priority():
+    cfg = dict(CFG, include_relocation=True, remote_only=False)
+    def j(loc, desc=""):
+        return Job("Co", "Software Engineer", loc, "u", desc, "1")
+    assert filters.work_mode(j("Remote - US"), cfg) == "remote"
+    assert filters.work_mode(j("New York, NY"), cfg) == "local"
+    assert filters.work_mode(j("San Mateo, CA, United States"), cfg) == "relocate"
+    assert filters.work_mode(j("Remote - UK"), cfg) == "no"
+    assert filters.work_mode(j("United States", "This role is fully remote."), cfg) == "remote"
+    assert filters.where_ok(j("New York, NY"), cfg)
+    assert not filters.where_ok(j("New York, NY"), dict(cfg, remote_only=True))

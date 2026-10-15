@@ -11,14 +11,17 @@ def build_digest(matches: list, errors: list, stats: str = ""):
     lines, rows = [], []
     for m in matches:
         j = m.job
-        lines.append(f"{j.company} - {j.title} ({j.location}) - fit {m.score}/100\n  {j.url}")
+        tag = {"remote": "REMOTE", "local": "In person (NY area)", "relocate": "In person (relocation)"}.get(m.mode, "")
+        lines.append(f"{'[' + tag + '] ' if tag else ''}{j.company} - {j.title} ({j.location}) - fit {m.score}/100\n  {j.url}")
         if m.matched: lines.append("  You match: " + ", ".join(m.matched))
         if m.gaps: lines.append("  Gaps (not on your resume): " + ", ".join(m.gaps))
         for f in m.flags: lines.append("  ! " + f)
         lines.append("")
+        badge = "<b style='color:#047857'>REMOTE</b> &middot; " if m.mode == "remote" else ""
         rows.append(
             f"<h3 style='margin:18px 0 2px'><a href='{html.escape(j.url)}'>{html.escape(j.title)}</a></h3>"
-            f"<div>{html.escape(j.company)} &middot; {html.escape(j.location)} &middot; fit {m.score}/100</div>"
+            f"<div>{badge}"
+            f"{html.escape(j.company)} &middot; {html.escape(j.location)} &middot; fit {m.score}/100</div>"
             f"<div><b>You match:</b> {html.escape(', '.join(m.matched) or 'n/a')}</div>"
             + (f"<div><b>Gaps (not claimed on resume):</b> {html.escape(', '.join(m.gaps))}</div>" if m.gaps else "")
             + "".join(f"<div style='color:#b45309'>&#9888; {html.escape(f)}</div>" for f in m.flags)

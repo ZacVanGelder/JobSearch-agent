@@ -4,10 +4,11 @@ max_results: 10          # max matches per digest email
 max_years_experience: 2  # drop postings that ask for more than this many years
 email_tag: jobsearch            # digest goes to you+jobsearch@gmail.com (your Gmail filter keys on this)
 email_subject_prefix: "[Job Search] "
-remote_only: true            # ONLY remote roles open to US candidates (overrides the location list below)
+remote_only: false           # true = show ONLY remote roles. false = remote first, in-person also allowed
+remote_bonus: 15             # fit-score boost for remote US roles so they rank first
 min_matched_skills: 2        # a "good fit" matches at least this many of your real skills...
 max_gaps: 3                  # ...and asks for at most this many technologies you do not have
-include_relocation: false     # also show US roles outside the NY area, labeled "Relocation needed"
+include_relocation: true      # also show US roles outside the NY area, labeled "Relocation needed"
 locations:               # NOTE: do not add 'united states' - every US posting contains it; keep a role if its location contains any of these (case-insensitive)
   - remote
   - new york

@@ -32,6 +32,12 @@ REMOTE_PHRASES = ["fully remote", "100% remote", "remote-first", "remote first",
                   "remote position", "work from home", "work remotely"]
 
 
+class Job_:
+    """Location-only stand-in so location_class can reuse remote_us_ok."""
+    def __init__(self, location, description=""):
+        self.location, self.description = location, description
+
+
 def remote_us_ok(job) -> bool:
     """True for remote roles a US-based candidate can take."""
     loc = (job.location or "").lower()
@@ -44,8 +50,12 @@ def remote_us_ok(job) -> bool:
 
 
 def location_class(location: str, cfg: dict) -> str:
-    """'local' (NY area / remote), 'relocate' (elsewhere in the US, if allowed), or 'no'."""
-    if location_ok(location, cfg):
+    """'remote', 'local' (NY area), 'relocate' (elsewhere in the US, if allowed), or 'no'."""
+    probe = Job_(location)
+    if remote_us_ok(probe):
+        return "remote"
+    loc_l = (location or "").lower()
+    if "remote" not in loc_l and location_ok(location, cfg):
         return "local"
     if cfg.get("include_relocation") and in_us(location):
         return "relocate"
@@ -89,10 +99,19 @@ def entry_level_ok(job, cfg: dict) -> bool:
     return bool(yrs) and max(yrs) <= cfg["max_years_experience"]
 
 
+def work_mode(job, cfg: dict) -> str:
+    """'remote' (incl. postings that say fully remote), 'local', 'relocate' or 'no'."""
+    if remote_us_ok(job):
+        return "remote"
+    mode = location_class(job.location, cfg)
+    return "no" if mode == "remote" else mode
+
+
 def where_ok(job, cfg: dict) -> bool:
+    mode = work_mode(job, cfg)
     if cfg.get("remote_only"):
-        return remote_us_ok(job)
-    return location_class(job.location, cfg) != "no"
+        return mode == "remote"
+    return mode != "no"
 
 
 def passes(job, cfg: dict) -> bool:

@@ -28,20 +28,23 @@ def run(dry_run: bool = False, send: bool = True, out_dir: Path = None, session=
     by_years = [j for j in by_loc if filters.years_required(j.description) <= cfg["max_years_experience"]]
     by_entry = [j for j in by_years if filters.entry_level_ok(j, cfg)]
     candidates = [j for j in by_entry if j.key not in seen]
-    stats = (f"Scanned {len(jobs)} postings. Kept {len(by_title)} after title filter, {len(by_loc)} after the {'remote-US' if cfg.get('remote_only') else 'location'} filter, "
+    stats = (f"Scanned {len(jobs)} postings. Kept {len(by_title)} after title filter, {len(by_loc)} after the {'remote-US' if cfg.get('remote_only') else 'remote/location'} filter, "
              f"{len(by_years)} after experience limit, {len(by_entry)} that look entry level, "
              f"{len(candidates)} not already sent.")
 
     matches = []
     for j in candidates:
         score, matched, gaps, flags = scoring.score_job(j, profile)
-        if not cfg.get("remote_only") and filters.location_class(j.location, cfg) == "relocate":
-            score = max(0, score - 8)  # local roles rank above ones that need a move
+        mode = filters.work_mode(j, cfg)
+        if mode == "remote":
+            score = min(100, score + cfg.get("remote_bonus", 15))   # remote roles are prioritized
+        elif mode == "relocate":
+            score = max(0, score - 8)  # roles that need a move rank last
             flags.insert(0, f"Relocation needed ({j.location})")
         good_fit = (len(matched) >= cfg.get("min_matched_skills", 0)
                     and len(gaps) <= cfg.get("max_gaps", 99))
         if score >= cfg["min_score"] and good_fit:
-            matches.append(Match(j, score, matched, gaps, flags))
+            matches.append(Match(j, score, matched, gaps, flags, mode=mode))
     matches.sort(key=lambda m: m.score, reverse=True)
     matches = matches[: cfg["max_results"]]
 
