@@ -24,6 +24,25 @@ def in_us(location: str) -> bool:
     return any(w in loc for w in ("united states", "usa", "u.s."))
 
 
+NON_US = ["uk", "united kingdom", "canada", "spain", "india", "ireland", "germany", "france", "europe", "emea",
+          "apac", "latam", "mexico", "brazil", "australia", "japan", "china", "poland", "netherlands", "singapore",
+          "israel", "argentina", "colombia", "philippines", "portugal", "italy", "sweden", "korea", "taiwan",
+          "dublin", "london", "toronto", "vancouver", "berlin", "paris"]
+REMOTE_PHRASES = ["fully remote", "100% remote", "remote-first", "remote first", "this role is remote",
+                  "remote position", "work from home", "work remotely"]
+
+
+def remote_us_ok(job) -> bool:
+    """True for remote roles a US-based candidate can take."""
+    loc = (job.location or "").lower()
+    if any(_has_word(loc, w) for w in NON_US):
+        return False
+    if "remote" in loc:
+        return True
+    # Location just says the country, but the posting itself says the job is remote.
+    return in_us(loc) and any(p in job.description.lower() for p in REMOTE_PHRASES)
+
+
 def location_class(location: str, cfg: dict) -> str:
     """'local' (NY area / remote), 'relocate' (elsewhere in the US, if allowed), or 'no'."""
     if location_ok(location, cfg):
@@ -70,10 +89,16 @@ def entry_level_ok(job, cfg: dict) -> bool:
     return bool(yrs) and max(yrs) <= cfg["max_years_experience"]
 
 
+def where_ok(job, cfg: dict) -> bool:
+    if cfg.get("remote_only"):
+        return remote_us_ok(job)
+    return location_class(job.location, cfg) != "no"
+
+
 def passes(job, cfg: dict) -> bool:
     if not title_ok(job.title, cfg):
         return False
-    if not location_ok(job.location, cfg):
+    if not where_ok(job, cfg):
         return False
     if years_required(job.description) > cfg["max_years_experience"]:
         return False

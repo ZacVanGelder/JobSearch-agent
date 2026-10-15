@@ -90,7 +90,7 @@ class FakeSession:
             return FakeResp({}, 404)
         return FakeResp({"jobs": [
             {"id": 1, "title": "Junior Gameplay Engineer", "absolute_url": "https://x/1",
-             "location": {"name": "New York, NY"}, "content": "&lt;p&gt;C++ and Python. 1 year of experience.&lt;/p&gt;"},
+             "location": {"name": "Remote - US"}, "content": "&lt;p&gt;C++ and Python. 1 year of experience.&lt;/p&gt;"},
             {"id": 2, "title": "Senior Engine Programmer", "absolute_url": "https://x/2",
              "location": {"name": "Remote"}, "content": "C++"},
         ]})
@@ -155,3 +155,17 @@ def test_entry_level_only():
     assert not e("Software Engineer, Platform", "Build services at scale.")
     assert not e("Junior Engineer", "Requires 5 years of experience")
     assert filters.entry_level_ok(job("Software Engineer, Platform"), dict(CFG, entry_level_only=False))
+
+
+def test_remote_only():
+    def j(loc, desc=""):
+        return Job("Co", "Software Engineer", loc, "u", desc, "1")
+    assert filters.remote_us_ok(j("Remote - US"))
+    assert filters.remote_us_ok(j("Remote"))
+    assert filters.remote_us_ok(j("United States", "This role is fully remote."))
+    assert not filters.remote_us_ok(j("United States", "Hybrid, 3 days in office."))
+    assert not filters.remote_us_ok(j("Remote - UK"))
+    assert not filters.remote_us_ok(j("Remote, Canada"))
+    assert not filters.remote_us_ok(j("New York, NY"))
+    cfg = dict(CFG, remote_only=True)
+    assert filters.where_ok(j("Remote - US"), cfg) and not filters.where_ok(j("New York, NY"), cfg)
