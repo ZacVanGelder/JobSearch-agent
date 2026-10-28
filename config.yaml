@@ -36,6 +36,26 @@ entry_keywords:          # a posting must say one of these, or ask for 0-2 years
   - no experience
   - data entry
   - engineer i
+entry_in_title: true     # STRICT: the job TITLE must itself say new grad / entry level / junior (see title_entry_keywords)
+title_entry_keywords:    # one of these must appear in the job title
+  - new grad
+  - new graduate
+  - recent graduate
+  - recent grad
+  - university grad
+  - graduate
+  - entry level
+  - entry-level
+  - early career
+  - early-career
+  - junior
+  - jr
+  - associate
+  - engineer i
+  - developer i
+  - analyst i
+  - data entry
+  - entry clerk
 level_markers:           # titles like "Software Engineer II" are not first jobs
   - ii
   - iii

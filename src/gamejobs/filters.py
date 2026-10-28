@@ -85,6 +85,7 @@ def years_mentioned(text: str) -> list:
 def entry_level_ok(job, cfg: dict) -> bool:
     """Keep only postings that look like a first job.
     Yes if the title or text says entry level / new grad / junior..., or asks for 0-2 years only.
+    With entry_in_title: true, ONLY the title counts (see title_entry_keywords).
     No if the title carries a level marker (II, III...) or the text asks for more than the limit."""
     if not cfg.get("entry_level_only", True):
         return True
@@ -94,6 +95,9 @@ def entry_level_ok(job, cfg: dict) -> bool:
     yrs = years_mentioned(job.description)
     if yrs and max(yrs) > cfg["max_years_experience"]:
         return False
+    if cfg.get("entry_in_title", False):
+        # strict mode: the TITLE itself must say new grad / entry level / junior ...
+        return any(_has_word(title, k) for k in cfg.get("title_entry_keywords", []))
     if any(k in text for k in cfg.get("entry_keywords", [])):
         return True
     return bool(yrs) and max(yrs) <= cfg["max_years_experience"]

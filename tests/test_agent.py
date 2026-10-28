@@ -145,8 +145,9 @@ def test_tableau_is_a_gap_not_a_claim():
 
 
 def test_entry_level_only():
+    LOOSE = dict(CFG, entry_in_title=False)   # description-based mode (the old behavior)
     def e(title, desc=""):
-        return filters.entry_level_ok(job(title, desc=desc), CFG)
+        return filters.entry_level_ok(job(title, desc=desc), LOOSE)
     assert e("Associate Software Engineer")
     assert e("Software Engineer", "Recent graduates welcome. 0-2 years of experience.")
     assert e("Software Engineer", "1 year of experience with Python")
@@ -182,3 +183,19 @@ def test_work_mode_and_priority():
     assert filters.work_mode(j("United States", "This role is fully remote."), cfg) == "remote"
     assert filters.where_ok(j("New York, NY"), cfg)
     assert not filters.where_ok(j("New York, NY"), dict(cfg, remote_only=True))
+
+
+def test_entry_in_title_strict():
+    cfg = dict(CFG, entry_in_title=True, title_entry_keywords=[
+        "new grad", "entry level", "entry-level", "junior", "associate", "engineer i", "graduate"])
+    def e(title, desc=""):
+        return filters.entry_level_ok(job(title, desc=desc), cfg)
+    assert e("Software Engineer, New Grad 2027")
+    assert e("Junior Gameplay Engineer")
+    assert e("Entry-Level Software Developer")
+    assert e("Software Engineer I")
+    assert e("Associate Software Engineer")
+    # description says entry level, but the title does not: dropped in strict mode
+    assert not e("Software Engineer, Platform", desc="This is an entry level role for new grads")
+    assert not e("Software Engineer II")
+    assert not e("Junior Engineer", desc="requires 5 years of experience")
