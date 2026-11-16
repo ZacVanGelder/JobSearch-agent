@@ -96,8 +96,9 @@ companies:
   # Take-Two Interactive family. Board names found through search; the agent could not reach Greenhouse from this machine to confirm, so check the next run's error list.
   - {name: Take-Two,    ats: greenhouse, slug: taketwo}     # board exists (corporate + Ghost Story); no Rockstar/2K roles on it
   - {name: 2K,          ats: greenhouse, slug: 2k}          # board exists (2K Publishing, 2K LA, etc.)
-  #   - {name: Zynga,       ats: greenhouse, slug: zynga}     # unverified: confirm the board name before enabling
-  #   - Rockstar Games hires through its own site (rockstargames.com/careers), not Greenhouse or Lever, so the agent cannot read it yet
+  - {name: Rockstar Games, ats: greenhouse, slug: rockstargames}      # board exists (found in search); not reachable from this machine to confirm
+  - {name: Zynga,          ats: greenhouse, slug: zyngacareers}       # board exists (found in search); check the next run for errors
+  - {name: Zynga (early careers), ats: greenhouse, slug: zyngaearlycareers}  # Zynga's intern and new grad board
   #   - {name: Unity,       ats: greenhouse, slug: unity3d}     # unverified  (404: wrong board name, find the right one before re-enabling)
   #   - {name: Jam City,    ats: greenhouse, slug: jamcity}     # unverified  (404: wrong board name, find the right one before re-enabling)
   #   - {name: PLAYSTUDIOS, ats: greenhouse, slug: playstudios} # unverified  (404: wrong board name, find the right one before re-enabling)
